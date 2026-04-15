@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global SCM Excellence — Value Proposition</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F1A;
+    --bg-card: #131829;
+    --bg-card-hover: #1A2035;
+    --teal: #2DD4BF;
+    --teal-dim: rgba(45,212,191,.12);
+    --teal-mid: rgba(45,212,191,.25);
+    --white: #F1F5F9;
+    --white-bright: #FFFFFF;
+    --muted: #64748B;
+    --muted-light: #94A3B8;
+    --border: rgba(255,255,255,.06);
+    --border-teal: rgba(45,212,191,.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg);
+    color:var(--white);
+    overflow:hidden;
+    height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position:fixed; left:0; top:0; bottom:0;
+    width:220px;
+    background:rgba(11,15,26,.95);
+    border-right:1px solid var(--border);
+    display:flex; flex-direction:column;
+    padding:2rem 0;
+    z-index:100;
+  }
+  .sidebar-logo {
+    padding:0 1.4rem;
+    font-family:'DM Serif Display',serif;
+    font-size:.85rem;
+    color:var(--teal);
+    margin-bottom:.25rem;
+  }
+  .sidebar-sub {
+    padding:0 1.4rem;
+    font-size:.6rem;
+    color:var(--muted);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin-bottom:2rem;
+  }
+  .sidebar-label {
+    padding:0 1.4rem;
+    font-size:.55rem;
+    font-weight:600;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    margin-bottom:.8rem;
+  }
+  .sidebar-chapters {
+    list-style:none;
+    display:flex; flex-direction:column;
+    gap:2px;
+    flex:1;
+  }
+  .sidebar-chapters li {
+    padding:.55rem 1.4rem;
+    font-size:.72rem;
+    color:var(--muted-light);
+    cursor:pointer;
+    transition:all .2s;
+    border-left:2px solid transparent;
+    display:flex; align-items:center; gap:.6rem;
+  }
+  .sidebar-chapters li:hover {
+    color:var(--white);
+    background:rgba(255,255,255,.03);
+  }
+  .sidebar-chapters li.active {
+    color:var(--teal);
+    border-left-color:var(--teal);
+    background:var(--teal-dim);
+    font-weight:500;
+  }
+  .sidebar-chapters li .ch-num {
+    font-size:.55rem;
+    font-weight:700;
+    color:var(--muted);
+    min-width:14px;
+  }
+  .sidebar-chapters li.active .ch-num { color:var(--teal); }
+
+  .sidebar-footer {
+    padding:1rem 1.4rem;
+    border-top:1px solid var(--border);
+    font-size:.58rem;
+    color:var(--muted);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left:220px;
+    height:100vh;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* ── COUNTER ── */
+  .counter {
+    position:fixed;
+    top:1.2rem; right:1.5rem;
+    font-size:.7rem;
+    color:var(--muted);
+    z-index:90;
+    font-weight:500;
+  }
+
+  /* ── NAV ARROWS ── */
+  .nav-arrows {
+    position:fixed; bottom:1.5rem; right:1.5rem;
+    display:flex; gap:.5rem; z-index:90;
+  }
+  .nav-arrows button {
+    width:36px; height:36px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--bg-card);
+    color:var(--muted-light);
+    font-size:.9rem;
+    cursor:pointer;
+    transition:all .2s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .nav-arrows button:hover {
+    border-color:var(--teal);
+    color:var(--teal);
+    background:var(--teal-dim);
+  }
+
+  /* ── SLIDES ── */
+  .slide {
+    position:absolute;
+    inset:0;
+    padding:3.5rem 4rem;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    opacity:0;
+    transform:translateY(20px);
+    transition:opacity .45s ease, transform .45s ease;
+    pointer-events:none;
+  }
+  .slide.active {
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+  }
+
+  .slide-label {
+    font-size:.58rem;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    color:var(--teal);
+    margin-bottom:.8rem;
+  }
+  .slide h1 {
+    font-family:'DM Serif Display',serif;
+    font-size:2.6rem;
+    line-height:1.15;
+    font-weight:400;
+    max-width:700px;
+    margin-bottom:1rem;
+  }
+  .slide h2 {
+    font-family:'DM Serif Display',serif;
+    font-size:1.7rem;
+    line-height:1.25;
+    font-weight:400;
+    max-width:620px;
+    margin-bottom:.8rem;
+  }
+  .slide .desc {
+    font-size:.85rem;
+    color:var(--muted-light);
+    max-width:520px;
+    line-height:1.65;
+    font-weight:300;
+  }
+
+  /* ── CARDS GRID ── */
+  .cards-row {
+    display:flex; gap:1.1rem;
+    margin-top:1.8rem;
+  }
+  .card {
+    flex:1;
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:1.4rem 1.3rem;
+    transition:border-color .25s;
+  }
+  .card:hover { border-color:var(--border-teal); }
+  .card-icon {
+    width:30px; height:30px;
+    background:var(--teal-dim);
+    border-radius:7px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:.7rem;
+  }
+  .card-icon svg {
+    width:14px; height:14px;
+    stroke:var(--teal); fill:none;
+    stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .card h3 {
+    font-size:.78rem; font-weight:600;
+    margin-bottom:.3rem; color:var(--white);
+  }
+  .card p {
+    font-size:.68rem; color:var(--muted-light);
+    line-height:1.5; font-weight:300;
+  }
+
+  /* ── TWO COL LAYOUT ── */
+  .two-col {
+    display:flex; gap:3rem;
+    margin-top:1.8rem;
+    align-items:start;
+  }
+  .col-left { flex:1; }
+  .col-right { flex:1; display:flex; justify-content:center; align-items:center; }
+
+  /* ── LEVER ITEMS ── */
+  .lever-stack { display:flex; flex-direction:column; gap:.65rem; }
+  .lever-item {
+    display:flex; align-items:flex-start; gap:.7rem;
+    padding:.9rem 1.1rem;
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:9px;
+    transition:border-color .2s;
+  }
+  .lever-item:hover { border-color:var(--border-teal); }
+  .lever-dot {
+    width:7px; height:7px; min-width:7px;
+    border-radius:50%;
+    background:var(--teal);
+    margin-top:5px;
+  }
+  .lever-item h4 { font-size:.75rem; font-weight:600; margin-bottom:.15rem; }
+  .lever-item p { font-size:.66rem; color:var(--muted-light); line-height:1.45; font-weight:300; }
+
+  /* ── FLOW HORIZONTAL ── */
+  .flow-h {
+    display:flex; gap:0; margin-top:1.8rem;
+  }
+  .flow-step {
+    flex:1; padding:1.2rem 1rem;
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    position:relative;
+  }
+  .flow-step:first-child { border-radius:10px 0 0 10px; }
+  .flow-step:last-child { border-radius:0 10px 10px 0; }
+  .flow-step:not(:last-child)::after {
+    content:'→'; position:absolute; right:-11px; top:50%; transform:translateY(-50%);
+    font-size:.75rem; color:var(--teal); z-index:2;
+    background:var(--bg); width:22px; height:22px; border-radius:50%;
+    border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .flow-num { font-size:.5rem; font-weight:700; color:var(--teal); text-transform:uppercase; letter-spacing:.1em; margin-bottom:.3rem; }
+  .flow-step h3 { font-size:.72rem; font-weight:600; margin-bottom:.2rem; }
+  .flow-step p { font-size:.62rem; color:var(--muted-light); line-height:1.4; font-weight:300; }
+
+  /* ── PILL TAGS ── */
+  .pills { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:1.2rem; }
+  .pill {
+    font-size:.6rem; font-weight:500;
+    padding:.28rem .65rem; border-radius:16px;
+    background:var(--teal-dim); color:var(--teal);
+  }
+
+  /* ── ADVISORY DIAGRAM ── */
+  .advisory-diagram {
+    width:280px; height:280px;
+    position:relative;
+  }
+  .ad-center {
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    width:100px; height:100px;
+    background:var(--teal-dim);
+    border:2px solid var(--teal);
+    border-radius:50%;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    z-index:3;
+  }
+  .ad-center-label {
+    font-size:.6rem; font-weight:700;
+    color:var(--teal);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    text-align:center;
+    line-height:1.3;
+  }
+  .ad-orbit {
+    position:absolute;
+    top:50%; left:50%;
+    width:230px; height:230px;
+    margin-top:-115px; margin-left:-115px;
+    border:1px dashed rgba(45,212,191,.2);
+    border-radius:50%;
+  }
+  .ad-node {
+    position:absolute;
+    width:88px;
+    text-align:center;
+    transform:translate(-50%,-50%);
+  }
+  .ad-node-dot {
+    width:36px; height:36px;
+    background:var(--bg-card);
+    border:1px solid var(--border-teal);
+    border-radius:8px;
+    margin:0 auto .35rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ad-node-dot svg {
+    width:16px; height:16px;
+    stroke:var(--teal); fill:none;
+    stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .ad-node-label {
+    font-size:.6rem; font-weight:600; color:var(--white);
+    line-height:1.3;
+  }
+  .ad-node-sub {
+    font-size:.48rem; color:var(--muted); font-weight:400;
+  }
+  .ad-node.n-top { top:-8px; left:50%; }
+  .ad-node.n-right { top:50%; left:calc(100% + 8px); }
+  .ad-node.n-bottom { top:calc(100% + 8px); left:50%; }
+  .ad-node.n-left { top:50%; left:-8px; }
+
+  .ad-line {
+    position:absolute;
+    background:rgba(45,212,191,.15);
+    z-index:1;
+  }
+  .ad-line.v { width:1px; left:50%; }
+  .ad-line.h { height:1px; top:50%; }
+  .ad-line.v.top { top:25px; height:calc(50% - 75px); }
+  .ad-line.v.bottom { bottom:25px; height:calc(50% - 75px); }
+  .ad-line.h.left { left:25px; width:calc(50% - 75px); }
+  .ad-line.h.right { right:25px; width:calc(50% - 75px); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">Global SCM Excellence</div>
+  <div class="sidebar-sub">Value Proposition</div>
+  <div class="sidebar-label">Chapters</div>
+  <ul class="sidebar-chapters" id="chapterNav">
+    <li class="active" onclick="goSlide(0)"><span class="ch-num">01</span>The Vision</li>
+    <li onclick="goSlide(1)"><span class="ch-num">02</span>Delivery Architecture</li>
+    <li onclick="goSlide(2)"><span class="ch-num">03</span>Strategic Initiatives</li>
+    <li onclick="goSlide(3)"><span class="ch-num">04</span>Tool &amp; Process Alignment</li>
+    <li onclick="goSlide(4)"><span class="ch-num">05</span>Operational Acceleration</li>
+  </ul>
+  <div class="sidebar-footer">Confidential · SCM Global Team</div>
+</div>
+
+<!-- COUNTER -->
+<div class="counter" id="counter">1/5</div>
+
+<!-- NAV ARROWS -->
+<div class="nav-arrows">
+  <button onclick="prev()">&#8592;</button>
+  <button onclick="next()">&#8594;</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- SLIDE 1 — THE VISION (protagonist) -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="slide active" data-slide="0">
+    <div class="slide-label">Chapter 01 — The Vision</div>
+    <h1>Ensuring Value in the Future SCM Organization</h1>
+    <p class="desc">A global excellence team that provides independent, objective analysis across Business Units — delivering category capabilities, resolving complexity, and driving value through four dimensions of support.</p>
+
+    <div class="two-col" style="align-items:center; margin-top:1.2rem;">
+      <div class="col-left">
+        <div class="lever-stack">
+          <div class="lever-item">
+            <div class="lever-dot"></div>
+            <div>
+              <h4>Category Value Delivery</h4>
+              <p>Apply and transfer category management capabilities across BUs to capture savings and improve sourcing outcomes.</p>
+            </div>
+          </div>
+          <div class="lever-item">
+            <div class="lever-dot"></div>
+            <div>
+              <h4>Independent Advisory</h4>
+              <p>When confusion arises on procedures or responsibilities, the global team provides neutral, objective resolution.</p>
+            </div>
+          </div>
+          <div class="lever-item">
+            <div class="lever-dot"></div>
+            <div>
+              <h4>Multi-Dimensional Analysis</h4>
+              <p>Technical, strategic, organizational, and systematic problem-solving — leveraged on global knowledge.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-right">
+        <div class="advisory-diagram">
+          <div class="ad-orbit">
+            <div class="ad-line v top"></div>
+            <div class="ad-line v bottom"></div>
+            <div class="ad-line h left"></div>
+            <div class="ad-line h right"></div>
+
+            <div class="ad-node n-top">
+              <div class="ad-node-dot">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              </div>
+              <div class="ad-node-label">Technical</div>
+              <div class="ad-node-sub">Engineering &amp; specs</div>
+            </div>
+            <div class="ad-node n-right">
+              <div class="ad-node-dot">
+                <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div class="ad-node-label">Strategy</div>
+              <div class="ad-node-sub">Direction &amp; priorities</div>
+            </div>
+            <div class="ad-node n-bottom">
+              <div class="ad-node-dot">
+                <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+              </div>
+              <div class="ad-node-label">Organizational</div>
+              <div class="ad-node-sub">Roles &amp; ownership</div>
+            </div>
+            <div class="ad-node n-left">
+              <div class="ad-node-dot">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </div>
+              <div class="ad-node-label">Systematic</div>
+              <div class="ad-node-sub">Processes &amp; tools</div>
+            </div>
+          </div>
+          <div class="ad-center">
+            <div class="ad-center-label">Global<br>SCM Team</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- SLIDE 2 — DELIVERY ARCHITECTURE -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="slide" data-slide="1">
+    <div class="slide-label">Chapter 02 — Lever 1</div>
+    <h2>Delivery Architecture</h2>
+    <p class="desc">Orchestrate cross-BU delivery plans that turn saving initiatives into results — leveraging combined new capabilities and applying proven category management practices across BUs.</p>
+
+    <div class="flow-h">
+      <div class="flow-step">
+        <div class="flow-num">01</div>
+        <h3>Map Capabilities</h3>
+        <p>Identify category strengths and expertise within each BU.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">02</div>
+        <h3>Cross-Pollinate</h3>
+        <p>Transfer category management know-how across Business Units.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">03</div>
+        <h3>Structure Plans</h3>
+        <p>Delivery roadmaps with clear owners and KPIs per initiative.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">04</div>
+        <h3>Scale Results</h3>
+        <p>Capture learnings and replicate across categories and BUs.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- SLIDE 3 — STRATEGIC INITIATIVES -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="slide" data-slide="2">
+    <div class="slide-label">Chapter 03 — Lever 2</div>
+    <h2>Strategic Initiatives Pipeline</h2>
+    <p class="desc">Organized planning creates dedicated bandwidth for initiatives that drive structural change.</p>
+
+    <div class="cards-row">
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <h3>China Sourcing</h3>
+        <p>Unlock cost advantages in key categories through global supply market access.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Supplier Management Reorganization</h3>
+        <p>Restructure governance for better performance visibility and accountability.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <h3>Contractor Performance Management</h3>
+        <p>Systematic evaluation and improvement of contractor delivery and compliance.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- SLIDE 4 — TOOL & PROCESS ALIGNMENT -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="slide" data-slide="3">
+    <div class="slide-label">Chapter 04 — Lever 3</div>
+    <h2>Tool &amp; Process Alignment</h2>
+    <p class="desc">Parallel alignment of platforms, standards, and procedures — facilitating operations, not disrupting them.</p>
+
+    <div class="two-col">
+      <div class="col-left">
+        <div class="lever-stack">
+          <div class="lever-item">
+            <div class="lever-dot"></div>
+            <div>
+              <h4>Platform Convergence</h4>
+              <p>Shared digital infrastructure so teams operate from a unified base.</p>
+            </div>
+          </div>
+          <div class="lever-item">
+            <div class="lever-dot"></div>
+            <div>
+              <h4>Standards Unification</h4>
+              <p>Common contract and procurement standards to reduce ambiguity.</p>
+            </div>
+          </div>
+          <div class="lever-item">
+            <div class="lever-dot"></div>
+            <div>
+              <h4>BU Procedures Integration</h4>
+              <p>Harmonize local procedures with global frameworks — keeping continuity.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-right">
+        <svg width="200" height="200" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="90" stroke="rgba(45,212,191,.12)" stroke-width="1"/>
+          <circle cx="100" cy="100" r="60" stroke="rgba(45,212,191,.25)" stroke-width="1" stroke-dasharray="4 3"/>
+          <circle cx="100" cy="100" r="30" fill="rgba(45,212,191,.1)" stroke="#2DD4BF" stroke-width="1.5"/>
+          <text x="100" y="97" text-anchor="middle" font-family="DM Sans" font-size="7" font-weight="700" fill="#2DD4BF" letter-spacing=".5">ALIGNED</text>
+          <text x="100" y="108" text-anchor="middle" font-family="DM Sans" font-size="6" fill="#64748B">Execution</text>
+          <text x="100" y="24" text-anchor="middle" font-family="DM Sans" font-size="7" font-weight="500" fill="#94A3B8">Platforms</text>
+          <text x="185" y="103" text-anchor="middle" font-family="DM Sans" font-size="7" font-weight="500" fill="#94A3B8">Standards</text>
+          <text x="100" y="185" text-anchor="middle" font-family="DM Sans" font-size="7" font-weight="500" fill="#94A3B8">Procedures</text>
+          <circle cx="100" cy="40" r="4" fill="#2DD4BF"/>
+          <circle cx="160" cy="100" r="4" fill="#2DD4BF"/>
+          <circle cx="100" cy="160" r="4" fill="#2DD4BF"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- SLIDE 5 — OPERATIONAL ACCELERATION -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="slide" data-slide="4">
+    <div class="slide-label">Chapter 05 — Lever 4</div>
+    <h2>Operational Acceleration</h2>
+    <p class="desc">Driving improvements through AI adoption, external market intelligence, and a relentless focus on value delivery.</p>
+
+    <div class="cards-row">
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3>AI-Accelerated Documents</h3>
+        <p>Dramatically reduce time on contracts and procurement docs — refocus teams on strategic decisions.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <h3>External Category Intelligence</h3>
+        <p>Integrate external databases for data-driven sourcing and competitive benchmarking across categories.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3>Value Delivery Focus</h3>
+        <p>Every initiative measured against tangible outcomes — savings realized, cycle time reduced, quality improved.</p>
+      </div>
+    </div>
+
+    <div class="pills">
+      <span class="pill">Document Automation</span>
+      <span class="pill">Market Databases</span>
+      <span class="pill">Category Benchmarking</span>
+      <span class="pill">Process Optimization</span>
+      <span class="pill">Value Tracking</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const chapters = document.querySelectorAll('.sidebar-chapters li');
+  const counter = document.getElementById('counter');
+  const total = slides.length;
+
+  function goSlide(n) {
+    if (n < 0 || n >= total) return;
+    slides[current].classList.remove('active');
+    chapters[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    chapters[current].classList.add('active');
+    counter.textContent = (current + 1) + '/' + total;
+  }
+  function next() { goSlide(current + 1); }
+  function prev() { goSlide(current - 1); }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prev();
+  });
+</script>
+
+</body>
+</html>
