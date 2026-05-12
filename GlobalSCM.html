@@ -283,6 +283,34 @@
   .flow-step h3 { font-size:.72rem; font-weight:600; margin-bottom:.2rem; }
   .flow-step p { font-size:.62rem; color:var(--muted-light); line-height:1.4; font-weight:300; }
 
+  /* ── BLACK SCREEN OVERLAY ── */
+  .black-screen {
+    position:fixed; inset:0;
+    background:#000;
+    z-index:9999;
+    display:none;
+  }
+  .black-screen.active { display:block; }
+
+  /* ── HELP HINT ── */
+  .help-hint {
+    position:fixed; bottom:1.5rem; left:240px;
+    font-size:.55rem;
+    color:var(--muted);
+    z-index:90;
+    letter-spacing:.05em;
+  }
+  .help-hint kbd {
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:.1rem .35rem;
+    font-family:'DM Sans',sans-serif;
+    font-size:.55rem;
+    color:var(--muted-light);
+    margin:0 .1rem;
+  }
+
   /* ── PILL TAGS ── */
   .pills { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:1.2rem; }
   .pill {
@@ -390,9 +418,18 @@
 
 <!-- NAV ARROWS -->
 <div class="nav-arrows">
-  <button onclick="prev()">&#8592;</button>
-  <button onclick="next()">&#8594;</button>
+  <button onclick="prev()" title="Previous (←, PgUp, Shift+Space)">&#8592;</button>
+  <button onclick="next()" title="Next (→, PgDn, Space)">&#8594;</button>
+  <button onclick="toggleFullscreen()" title="Fullscreen (F)">&#9974;</button>
 </div>
+
+<!-- HELP HINT -->
+<div class="help-hint">
+  <kbd>←</kbd><kbd>→</kbd> navigate · <kbd>Space</kbd> next · <kbd>F</kbd> fullscreen · <kbd>B</kbd> black · <kbd>1</kbd>–<kbd>5</kbd> jump
+</div>
+
+<!-- BLACK SCREEN -->
+<div class="black-screen" id="blackScreen"></div>
 
 <!-- MAIN -->
 <div class="main">
@@ -655,9 +692,57 @@
   function next() { goSlide(current + 1); }
   function prev() { goSlide(current - 1); }
 
+  const blackScreen = document.getElementById('blackScreen');
+  function toggleBlack() { blackScreen.classList.toggle('active'); }
+  function unblank() { blackScreen.classList.remove('active'); }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next();
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prev();
+    // If black screen is on, any key un-blanks (except F for fullscreen toggle)
+    if (blackScreen.classList.contains('active') && e.key !== 'F11' && e.key.toLowerCase() !== 'f') {
+      unblank();
+      e.preventDefault();
+      return;
+    }
+
+    switch (e.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+      case 'PageDown':
+        next(); e.preventDefault(); break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+      case 'PageUp':
+        prev(); e.preventDefault(); break;
+      case ' ':
+        if (e.shiftKey) prev(); else next();
+        e.preventDefault(); break;
+      case 'Home':
+        goSlide(0); e.preventDefault(); break;
+      case 'End':
+        goSlide(total - 1); e.preventDefault(); break;
+      case 'b':
+      case 'B':
+      case '.':
+        toggleBlack(); e.preventDefault(); break;
+      case 'f':
+      case 'F':
+        toggleFullscreen(); e.preventDefault(); break;
+      case 'Escape':
+        unblank(); break;
+      default:
+        if (/^[1-9]$/.test(e.key)) {
+          const idx = parseInt(e.key, 10) - 1;
+          if (idx < total) { goSlide(idx); e.preventDefault(); }
+        }
+    }
   });
 </script>
 
